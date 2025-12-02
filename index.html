@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Famous Landmarks — 45-question Interactive Quiz</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{max-width:980px;margin:24px auto;padding:20px;background:#f7f9fc;color:#111;border-radius:12px;box-shadow:0 6px 24px rgba(10,20,40,0.06)}
+    h1{margin:0 0 8px;font-size:1.6rem}
+    p.lead{margin:0 0 18px;color:#334}
+    .question{background:white;padding:14px;border-radius:10px;margin:12px 0;box-shadow:0 1px 0 rgba(0,0,0,0.03);}
+    .qhead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+    .qnum{background:#eef2ff;color:#243;min-width:34px;text-align:center;padding:6px;border-radius:6px;font-weight:600}
+    label{display:block;margin:6px 0;cursor:pointer}
+    select{padding:8px;border-radius:6px;border:1px solid #ccd;min-width:220px}
+    .actions{display:flex;gap:12px;margin-top:14px}
+    button{padding:10px 14px;border-radius:8px;border:0;background:#1f6feb;color:white;cursor:pointer}
+    button.secondary{background:#6b7280}
+    .result{margin-top:16px;padding:12px;border-radius:10px;background:#eef7ea;color:#0a6b2c;font-weight:700}
+    .answer-feedback{margin-top:8px;padding:8px;border-radius:8px;font-size:0.95rem}
+    .correct{background:#e6ffed;border-left:4px solid #06a84a}
+    .incorrect{background:#fff1f0;border-left:4px solid #e64b4b}
+    .small{font-size:0.9rem;color:#566}
+    .explain{margin-top:6px;font-size:0.9rem;color:#334}
+    footer{margin-top:20px;color:#445;font-size:0.9rem}
+    .scorebar{height:14px;background:#e6eefc;border-radius:999px;overflow:hidden;margin-top:8px}
+    .scorefill{height:100%;background:#1f6feb;width:0%}
+    .controls-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    @media (max-width:600px){body{padding:12px}}
+  </style>
+</head>
+<body>
+  <h1>Famous Landmarks — 45-question Interactive Quiz</h1>
+  <p class="lead">Topic: Famous Landmarks around the world. 23 questions use dropdowns, 22 use radio buttons. Answer all and press "Submit" to score. You can reveal correct answers after submission.</p>
+
+  <form id="quizForm">
+    <div id="questions"></div>
+
+    <div class="actions">
+      <button type="button" id="submitBtn">Submit</button>
+      <button type="button" id="showAnswersBtn" class="secondary">Show Correct Answers</button>
+      <button type="button" id="resetBtn" class="secondary">Reset</button>
+    </div>
+
+    <div id="resultArea" aria-live="polite"></div>
+  </form>
+
+  <footer>
+    Tip: Save this file as <code>index.html</code> and open in a browser. To host publicly, use GitHub Pages (instructions below).
+  </footer>
+
+<script>
+(function(){
+  // 45 questions total: first 23 are dropdowns, next 22 are radio groups.
+  const questions = [
+    // DROPDOWNS (1-23)
+    {id:1,type:'dropdown',q:'Which city is home to the Eiffel Tower?',opts:['Rome','Madrid','Paris','Berlin'],a:'Paris',ex:'The Eiffel Tower is in Paris, France.'},
+    {id:2,type:'dropdown',q:'Which country has the Great Wall?',opts:['India','China','Mexico','Iran'],a:'China',ex:'The Great Wall runs across northern China.'},
+    {id:3,type:'dropdown',q:'Where is the Statue of Liberty located?',opts:['New York City','San Francisco','Los Angeles','Chicago'],a:'New York City',ex:'It stands on Liberty Island in New York Harbor.'},
+    {id:4,type:'dropdown',q:'Machu Picchu is in which country?',opts:['Peru','Chile','Brazil','Colombia'],a:'Peru',ex:'Machu Picchu sits in the Andes of Peru.'},
+    {id:5,type:'dropdown',q:'Which city is famous for the Colosseum?',opts:['Athens','Rome','Naples','Venice'],a:'Rome',ex:'The Colosseum is an iconic ancient amphitheater in Rome.'},
+    {id:6,type:'dropdown',q:'In which country is the Taj Mahal?',opts:['India','Pakistan','Bangladesh','Nepal'],a:'India',ex:'The Taj Mahal is in Agra, India.'},
+    {id:7,type:'dropdown',q:'Mount Fuji is a landmark in which country?',opts:['Japan','South Korea','China','Thailand'],a:'Japan',ex:'Mount Fuji is Japan’s highest peak and a cultural icon.'},
+    {id:8,type:'dropdown',q:'Christ the Redeemer statue overlooks which city?',opts:['Rio de Janeiro','Sao Paulo','Lisbon','Buenos Aires'],a:'Rio de Janeiro',ex:'It overlooks Rio de Janeiro in Brazil.'},
+    {id:9,type:'dropdown',q:'The Pyramids of Giza are near which city?',opts:['Alexandria','Cairo','Luxor','Aswan'],a:'Cairo',ex:'Giza is just outside Cairo, Egypt.'},
+    {id:10,type:'dropdown',q:'Which country has the landmark Angkor Wat?',opts:['Thailand','Cambodia','Vietnam','Laos'],a:'Cambodia',ex:'Angkor Wat is a temple complex in Cambodia.'},
+    {id:11,type:'dropdown',q:'The Sydney Opera House is located in which Australian city?',opts:['Melbourne','Perth','Sydney','Adelaide'],a:'Sydney',ex:'The Opera House is an iconic Sydney site.'},
+    {id:12,type:'dropdown',q:'Which famous landmark is located in Petra?',opts:['Petra Treasury','Dead Sea','Wadi Rum','Aqaba'],a:'Petra Treasury',ex:'The Treasury (Al Khazneh) is Petra’s famous carved facade.'},
+    {id:13,type:'dropdown',q:'Which country contains Stonehenge?',opts:['Ireland','Scotland','England','Wales'],a:'England',ex:'Stonehenge is on Salisbury Plain, England.'},
+    {id:14,type:'dropdown',q:'Which US landmark is carved into Mount Rushmore?',opts:['Lincoln Memorial','Washington Monument','Mount Rushmore','Golden Gate Bridge'],opts_alt:null,a:'Mount Rushmore',ex:'It features presidents carved into the mountain.'},
+    {id:15,type:'dropdown',q:'Which landmark is the famous bell tower in Venice?',opts:['Leaning Tower of Pisa','Campanile di San Marco','Big Ben','Kremlin Tower'],a:'Campanile di San Marco',ex:'The bell tower is St Mark’s Campanile in Venice.'},
+    {id:16,type:'dropdown',q:'Which landmark is on Easter Island?',opts:['Moai statues','Christo Redentor','Sphinx','Petra Treasury'],a:'Moai statues',ex:'Moai are the carved heads on Easter Island.'},
+    {id:17,type:'dropdown',q:'Which city is known for the Acropolis?',opts:['Athens','Rome','Istanbul','Valletta'],a:'Athens',ex:'The Parthenon stands atop the Acropolis in Athens.'},
+    {id:18,type:'dropdown',q:'Which famous space-age landmark is in Seattle?',opts:['Space Needle','CN Tower','Eiffel Tower','Tokyo Skytree'],a:'Space Needle',ex:'The Space Needle was built for the 1962 world fair.'},
+    {id:19,type:'dropdown',q:'The Alhambra palace is located in which country?',opts:['Morocco','Spain','Portugal','Italy'],a:'Spain',ex:'The Alhambra is in Granada, Spain.'},
+    {id:20,type:'dropdown',q:'Which country is famous for the Palace of Versailles?',opts:['Belgium','France','Austria','Netherlands'],a:'France',ex:'Versailles is near Paris, France.'},
+    {id:21,type:'dropdown',q:'Which city is the Burj Khalifa located in?',opts:['Dubai','Abu Dhabi','Doha','Riyadh'],a:'Dubai',ex:'Burj Khalifa is in Dubai, UAE.'},
+    {id:22,type:'dropdown',q:'Which river flows by the Houses of Parliament (Big Ben)?',opts:['Thames','Seine','Danube','Tiber'],a:'Thames',ex:'The River Thames runs through London by the Parliament.'},
+    {id:23,type:'dropdown',q:'Which famous fortress sits on a hill in Edinburgh?',opts:['Edinburgh Castle','Windsor Castle','Neuschwanstein','Prague Castle'],a:'Edinburgh Castle',ex:'Edinburgh Castle overlooks the city from Castle Rock.'},
+
+    // RADIOS (24-45)
+    {id:24,type:'radio',q:'Which US city has the Golden Gate Bridge?',opts:['San Francisco','Los Angeles','Seattle','San Diego'],a:'San Francisco',ex:'The Golden Gate Bridge spans the Golden Gate strait into San Francisco.'},
+    {id:25,type:'radio',q:'Which ancient wonder is found in Babylon?',opts:['Hanging Gardens','Statue of Zeus','Colossus of Rhodes','Lighthouse of Alexandria'],opts:['Hanging Gardens','Statue of Zeus','Colossus of Rhodes','Lighthouse of Alexandria'],a:'Hanging Gardens',ex:'The Hanging Gardens are (legendary) in Babylon.'},
+    {id:26,type:'radio',q:'Which city houses the Forbidden City?',opts:['Beijing','Shanghai','Hong Kong','Xi’an'],opts:['Beijing','Shanghai','Hong Kong','Xi’an'],a:'Beijing',ex:'The Forbidden City is in Beijing, China.'},
+    {id:27,type:'radio',q:'Which country has the Blue Mosque (Sultan Ahmed Mosque)?',opts:['Turkey','Greece','Bulgaria','Romania'],opts:['Turkey','Greece','Bulgaria','Romania'],a:'Turkey',ex:'The Blue Mosque is in Istanbul, Turkey.'},
+    {id:28,type:'radio',q:'Which monument commemorates the soldiers at Normandy?',opts:['D-Day Beaches','Vietnam Memorial','Gettysburg','Pearl Harbor'],opts:['D-Day Beaches','Vietnam Memorial','Gettysburg','Pearl Harbor'],a:'D-Day Beaches',ex:'Normandy’s D-Day sites are in northern France.'},
+    {id:29,type:'radio',q:'Which is a famous temple complex in Japan?',opts:['Kinkaku-ji (Golden Pavilion)','Angkor Wat','Parthenon','Taj Mahal'],opts:['Kinkaku-ji (Golden Pavilion)','Angkor Wat','Parthenon','Taj Mahal'],a:'Kinkaku-ji (Golden Pavilion)',ex:'Kinkaku-ji is in Kyoto, Japan.'},
+    {id:30,type:'radio',q:'Which city is the CN Tower located in?',opts:['Toronto','Montreal','Vancouver','Calgary'],opts:['Toronto','Montreal','Vancouver','Calgary'],a:'Toronto',ex:'CN Tower is a Toronto landmark.'},
+    {id:31,type:'radio',q:'Which US landmark is known for Liberty and a large clock?',opts:['Statue of Liberty','Independence Hall','Big Ben','Liberty Bell'],opts:['Statue of Liberty','Independence Hall','Big Ben','Liberty Bell'],a:'Independence Hall',ex:'Independence Hall houses a famous clock and is in Philadelphia.'},
+    {id:32,type:'radio',q:'Where is the Leaning Tower of Pisa?',opts:['Pisa, Italy','Florence, Italy','Venice, Italy','Milan, Italy'],opts:['Pisa, Italy','Florence, Italy','Venice, Italy','Milan, Italy'],a:'Pisa, Italy',ex:'The Leaning Tower is in Pisa.'},
+    {id:33,type:'radio',q:'Which landmark is a famous ancient library and lighthouse in Egypt?',opts:['Lighthouse of Alexandria','Library of Alexandria','Pyramids','Sphinx'],opts:['Lighthouse of Alexandria','Library of Alexandria','Pyramids','Sphinx'],a:'Lighthouse of Alexandria',ex:'The Lighthouse (Pharos) was at Alexandria.'},
+    {id:34,type:'radio',q:'Which country is home to the Sagrada Familia?',opts:['Spain','Portugal','France','Italy'],opts:['Spain','Portugal','France','Italy'],a:'Spain',ex:'Sagrada Familia is in Barcelona, Spain.'},
+    {id:35,type:'radio',q:'Which city is the Gateway of India located in?',opts:['Mumbai','Delhi','Kolkata','Chennai'],opts:['Mumbai','Delhi','Kolkata','Chennai'],a:'Mumbai',ex:'The Gateway of India stands in Mumbai.'},
+    {id:36,type:'radio',q:'Which US city features the Hollywood Sign?',opts:['Los Angeles','San Diego','Las Vegas','San Francisco'],opts:['Los Angeles','San Diego','Las Vegas','San Francisco'],a:'Los Angeles',ex:'The Hollywood Sign overlooks Los Angeles.'},
+    {id:37,type:'radio',q:'Which Spanish palace is known for Islamic and Christian architecture in Granada?',opts:['Alhambra','Sagrada Familia','El Escorial','Alcazar of Seville'],opts:['Alhambra','Sagrada Familia','El Escorial','Alcazar of Seville'],a:'Alhambra',ex:'Alhambra is the renowned palace in Granada.'},
+    {id:38,type:'radio',q:'Which structure is a large ancient statue in Egypt?',opts:['Sphinx','Moai','Christ the Redeemer','Easter Island'],opts:['Sphinx','Moai','Christ the Redeemer','Easter Island'],a:'Sphinx',ex:'The Great Sphinx sits near the Pyramids.'},
+    {id:39,type:'radio',q:'Which famous mosque-cathedral is in Córdoba, Spain?',opts:['Mezquita (Great Mosque)','Al-Aqsa','Blue Mosque','Hagia Sophia'],opts:['Mezquita (Great Mosque)','Al-Aqsa','Blue Mosque','Hagia Sophia'],a:'Mezquita (Great Mosque)',ex:'The Mezquita is Córdoba’s famous mosque-turned-cathedral.'},
+    {id:40,type:'radio',q:'Which landmark is the famous palace in St. Petersburg, Russia?',opts:['Winter Palace','Hermitage','Peterhof','Kremlin'],opts:['Winter Palace','Hermitage','Peterhof','Kremlin'],a:'Winter Palace',ex:'The Winter Palace houses part of the Hermitage Museum.'},
+    {id:41,type:'radio',q:'Which Indian temple complex is carved from a mountain near Ellora?',opts:['Ellora Caves','Khajuraho','Brihadeeswarar','Meenakshi Temple'],opts:['Ellora Caves','Khajuraho','Brihadeeswarar','Meenakshi Temple'],a:'Ellora Caves',ex:'Ellora has rock-cut temples in Maharashtra.'},
+    {id:42,type:'radio',q:'Which African landmark is a huge volcanic plug and a UNESCO site in Tanzania?',opts:['Kilimanjaro','Ngorongoro','Zanzibar','Kilimanjaro National Park'],opts:['Kilimanjaro','Ngorongoro','Zanzibar','Kilimanjaro National Park'],a:'Kilimanjaro',ex:'Mount Kilimanjaro is a massive volcanic mountain in Tanzania.'},
+    {id:43,type:'radio',q:'Which monument in India is a major pilgrimage site and ancient complex in Varanasi?',opts:['Kashi Vishwanath Temple','Taj Mahal','Red Fort','Gateway of India'],opts:['Kashi Vishwanath Temple','Taj Mahal','Red Fort','Gateway of India'],a:'Kashi Vishwanath Temple',ex:'Kashi Vishwanath is a famous temple in Varanasi.'},
+    {id:44,type:'radio',q:'Which European castle inspired the fairytale look of many theme parks?',opts:['Neuschwanstein Castle','Blarney Castle','Windsor Castle','Edinburgh Castle'],opts:['Neuschwanstein Castle','Blarney Castle','Windsor Castle','Edinburgh Castle'],a:'Neuschwanstein Castle',ex:'Neuschwanstein (in Germany) inspired Disney-style castles.'},
+    {id:45,type:'radio',q:'Which ancient city features the Temple of Karnak?',opts:['Luxor','Cairo','Alexandria','Aswan'],opts:['Luxor','Cairo','Alexandria','Aswan'],a:'Luxor',ex:'Karnak is a major temple complex at Luxor, Egypt.'}
+  ];
+
+  // Build the HTML
+  const qContainer = document.getElementById('questions');
+
+  questions.forEach((qq, idx) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.id = 'q' + qq.id;
+
+    const qhead = document.createElement('div');
+    qhead.className = 'qhead';
+    qhead.innerHTML = `<div class="qnum">${idx+1}</div><div><strong>${qq.q}</strong></div>`;
+    div.appendChild(qhead);
+
+    const inputArea = document.createElement('div');
+    if(qq.type === 'dropdown') {
+      const select = document.createElement('select');
+      select.name = 'q' + qq.id;
+      select.dataset.qid = qq.id;
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '— choose an answer —';
+      select.appendChild(placeholder);
+      qq.opts.forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt;
+        o.textContent = opt;
+        select.appendChild(o);
+      });
+      inputArea.appendChild(select);
+      const small = document.createElement('div');
+      small.className = 'small';
+      small.textContent = 'Dropdown question';
+      inputArea.appendChild(small);
+    } else {
+      // radio
+      qq.opts.forEach((opt, i) => {
+        const id = `q${qq.id}_opt${i}`;
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'q' + qq.id;
+        input.id = id;
+        input.value = opt;
+        label.appendChild(input);
+        label.insertAdjacentText('beforeend', ' ' + opt);
+        inputArea.appendChild(label);
+      });
+      const small = document.createElement('div');
+      small.className = 'small';
+      small.textContent = 'Multiple-choice';
+      inputArea.appendChild(small);
+    }
+
+    const explain = document.createElement('div');
+    explain.className = 'explain';
+    explain.id = `explain${qq.id}`;
+    explain.style.display = 'none';
+    div.appendChild(inputArea);
+    div.appendChild(explain);
+    qContainer.appendChild(div);
+  });
+
+  // Map of correct answers
+  const correctMap = {};
+  questions.forEach(q=> correctMap['q'+q.id] = q.a);
+
+  // Submit handler
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    let total = questions.length;
+    let score = 0;
+    const unanswered = [];
+    questions.forEach(q => {
+      const name = 'q' + q.id;
+      const formVal = document.querySelector(`[name="${name}"]`);
+      let user = '';
+      if(!formVal) { user = ''; }
+      else if(formVal.tagName === 'SELECT') user = formVal.value;
+      else {
+        const checked = document.querySelector(`[name="${name}"]:checked`);
+        user = checked ? checked.value : '';
+      }
+      const explainDiv = document.getElementById('explain'+q.id);
+      explainDiv.style.display = 'block';
+      if(user === '') {
+        explainDiv.className = 'explain small';
+        explainDiv.textContent = 'No answer provided. Correct: ' + q.a + ' — ' + q.ex;
+        unanswered.push(q.id);
+      } else if(user === q.a) {
+        score++;
+        explainDiv.className = 'explain correct';
+        explainDiv.textContent = 'Correct — ' + q.ex;
+      } else {
+        explainDiv.className = 'explain incorrect';
+        explainDiv.textContent = 'Incorrect. You answered: ' + user + '. Correct: ' + q.a + '. ' + q.ex;
+      }
+    });
+
+    const pct = Math.round((score/total)*100);
+    const resultArea = document.getElementById('resultArea');
+    resultArea.innerHTML = `
+      <div class="result">You scored ${score} out of ${total} (${pct}%).</div>
+      <div class="scorebar"><div class="scorefill" style="width:${pct}%"></div></div>
+      <div style="margin-top:12px" class="small">Answers highlighted after each question. ${unanswered.length ? 'You left ' + unanswered.length + ' unanswered.' : ''}</div>
+    `;
+    // scroll to results
+    resultArea.scrollIntoView({behavior:'smooth'});
+  });
+
+  // Show correct answers button
+  document.getElementById('showAnswersBtn').addEventListener('click', () => {
+    questions.forEach(q => {
+      const name = 'q' + q.id;
+      // set inputs to correct answer visually (but not change user's selection if they'd like)
+      const explainDiv = document.getElementById('explain'+q.id);
+      explainDiv.style.display = 'block';
+      explainDiv.className = 'explain correct';
+      explainDiv.textContent = 'Correct answer: ' + q.a + '. ' + q.ex;
+    });
+    document.getElementById('resultArea').innerHTML = '<div class="result small">All correct answers revealed below each question.</div>';
+  });
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('quizForm').reset();
+    questions.forEach(q => {
+      const explainDiv = document.getElementById('explain'+q.id);
+      explainDiv.style.display = 'none';
+      explainDiv.className = 'explain';
+      explainDiv.textContent = '';
+    });
+    document.getElementById('resultArea').innerHTML = '';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  // Optional: keyboard submit on Enter in form (prevent accidental)
+  document.getElementById('quizForm').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') e.preventDefault();
+  });
+
+})();
+</script>
+</body>
+</html>
